@@ -19,6 +19,7 @@
         }
         .sidebar {
             background-color: #1e293b; /* slate-800 */
+            transition: transform 0.3s ease-in-out;
         }
         .card {
             background-color: #1e293b; /* slate-800 */
@@ -94,12 +95,11 @@
             padding-bottom: 0;
         }
         .accordion-item.active .accordion-content {
-            max-height: 500px; /* Adjust as needed */
+            max-height: 500px;
             padding-top: 0.75rem;
             padding-bottom: 0.75rem;
         }
         
-        /* Blinking Bar Animation */
         @keyframes blink-warning {
             0%, 100% { background-color: #ef4444; } /* red-500 */
             50% { background-color: #f87171; } /* red-400 */
@@ -128,14 +128,22 @@
 </head>
 <body class="flex h-screen overflow-hidden">
 
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden" onclick="toggleSidebar()"></div>
+
     <!-- Sidebar -->
-    <aside class="sidebar w-64 flex-shrink-0 p-6 flex flex-col justify-between">
+    <aside id="sidebar" class="sidebar w-64 flex-shrink-0 p-6 flex-col justify-between fixed inset-y-0 left-0 z-40 transform -translate-x-full md:relative md:translate-x-0 md:flex">
         <div>
-            <div class="flex items-center gap-3 mb-10">
-                <div class="p-2 bg-indigo-500 rounded-lg">
-                    <i data-lucide="scissors"></i>
+            <div class="flex items-center justify-between mb-10">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-indigo-500 rounded-lg">
+                        <i data-lucide="scissors"></i>
+                    </div>
+                    <h1 class="text-xl font-bold text-slate-100">Salon Élégance</h1>
                 </div>
-                <h1 class="text-xl font-bold text-slate-100">Salon Élégance</h1>
+                <button class="md:hidden text-slate-400 hover:text-white" onclick="toggleSidebar()">
+                    <i data-lucide="x"></i>
+                </button>
             </div>
             <nav class="flex flex-col gap-2">
                 <a href="#accueil" class="nav-link active p-3 rounded-lg flex items-center gap-3 text-slate-300" onclick="showPage('accueil')">
@@ -157,41 +165,54 @@
             </nav>
         </div>
         <div class="card no-hover p-4 text-center">
-            <p class="text-sm text-slate-400 mb-2">Passez à la version Pro pour débloquer toutes les fonctionnalités.</p>
+            <p class="text-sm text-slate-400 mb-2">Passez à la version Pro.</p>
             <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition">Mettre à niveau</button>
         </div>
     </aside>
 
     <!-- Main Content -->
-    <main class="flex-1 overflow-y-auto p-8">
+    <main class="flex-1 overflow-y-auto p-4 md:p-8">
+        <!-- Mobile Header -->
+        <header class="flex md:hidden justify-between items-center mb-6">
+            <button id="menu-button" class="text-slate-200" onclick="toggleSidebar()">
+                <i data-lucide="menu"></i>
+            </button>
+            <div class="flex items-center gap-2">
+                <div class="p-1.5 bg-indigo-500 rounded-lg">
+                    <i data-lucide="scissors" class="w-5 h-5"></i>
+                </div>
+                <h1 class="text-lg font-bold">Salon Élégance</h1>
+            </div>
+        </header>
+
         <!-- Accueil Page -->
-        <div id="accueil" class="page space-y-8">
-            <header>
+        <div id="accueil" class="page space-y-6">
+            <header class="hidden md:block">
                 <h2 class="text-3xl font-bold">Tableau de Bord Principal</h2>
                 <p class="text-slate-400">Bienvenue, voici un aperçu de la performance de votre salon.</p>
             </header>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                  <!-- 1. Revenue Evolution -->
-                <div class="card no-hover p-6 lg:col-span-2 xl:col-span-3 flex flex-col">
-                    <div class="flex justify-between items-start mb-4 flex-shrink-0">
+                <div class="card no-hover p-4 md:p-6 lg:col-span-2 xl:col-span-3 flex flex-col">
+                    <div class="flex flex-col md:flex-row justify-between md:items-start mb-4 flex-shrink-0">
                         <div>
                             <h3 class="text-lg font-semibold">Évolution du Chiffre d'Affaires</h3>
-                            <p class="text-sm text-slate-400">Performance des revenus.</p>
+                            <p class="text-sm text-slate-400 mb-4 md:mb-0">Performance des revenus.</p>
                         </div>
-                        <div class="flex rounded-lg p-1 bg-slate-700 text-sm">
+                        <div class="flex rounded-lg p-1 bg-slate-700 text-sm self-start">
                             <button id="btn-jour" class="btn-toggle active px-3 py-1 rounded-md" onclick="updateRevenueChart('jour')">7 Jours</button>
                             <button id="btn-mois" class="btn-toggle px-3 py-1 rounded-md" onclick="updateRevenueChart('mois')">Mois</button>
                             <button id="btn-annee" class="btn-toggle px-3 py-1 rounded-md" onclick="updateRevenueChart('annee')">Année</button>
                         </div>
                     </div>
-                    <div class="relative flex-grow min-h-[250px]">
+                    <div class="relative flex-grow min-h-[250px] md:min-h-[300px]">
                         <canvas id="revenueChart"></canvas>
                     </div>
                 </div>
 
                 <!-- 4. Revenue Forecast -->
-                <div class="card p-6 flex flex-col justify-between">
+                <div class="card p-4 md:p-6 flex flex-col justify-between">
                     <h3 class="text-lg font-semibold mb-4">Prévisions de CA</h3>
                     <div class="space-y-4">
                         <div class="flex justify-between items-center">
@@ -199,27 +220,27 @@
                                 <span class="text-slate-400">Fin de journée</span>
                                 <span class="font-bold text-lg text-green-400 block">$1,250</span>
                             </div>
-                            <span class="text-xs text-red-400 flex items-center gap-1"><i data-lucide="arrow-down" class="w-3 h-3"></i> -5% vs hier</span>
+                            <span class="text-xs text-red-400 flex items-center gap-1"><i data-lucide="arrow-down" class="w-3 h-3"></i> -5%</span>
                         </div>
                         <div class="flex justify-between items-center">
                              <div>
                                 <span class="text-slate-400">Fin de semaine</span>
                                 <span class="font-bold text-lg text-green-400 block">$7,800</span>
                             </div>
-                            <span class="text-xs text-green-400 flex items-center gap-1"><i data-lucide="arrow-up" class="w-3 h-3"></i> +8% vs sem. passée</span>
+                            <span class="text-xs text-green-400 flex items-center gap-1"><i data-lucide="arrow-up" class="w-3 h-3"></i> +8%</span>
                         </div>
                         <div class="flex justify-between items-center">
                              <div>
                                 <span class="text-slate-400">Fin du mois</span>
                                 <span class="font-bold text-lg text-green-400 block">$29,500</span>
                              </div>
-                            <span class="text-xs text-green-400 flex items-center gap-1"><i data-lucide="arrow-up" class="w-3 h-3"></i> +3% vs mois passé</span>
+                            <span class="text-xs text-green-400 flex items-center gap-1"><i data-lucide="arrow-up" class="w-3 h-3"></i> +3%</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- 3. Total Reservations -->
-                <div class="card no-hover p-6 lg:col-span-3 xl:col-span-4">
+                <div class="card no-hover p-4 md:p-6 lg:col-span-3 xl:col-span-4">
                     <h3 class="text-lg font-semibold mb-4">Réservations à venir</h3>
                     <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4 text-center">
                         <div class="bg-slate-700 p-4 rounded-lg hover:bg-indigo-500 cursor-pointer transition" onclick="openReservationModal('Aujourd\'hui', 25, 30)">
@@ -258,7 +279,7 @@
                 </div>
 
                 <!-- 2. Declining Services -->
-                <div class="card p-6 xl:col-span-2">
+                <div class="card p-4 md:p-6 xl:col-span-2">
                     <h3 class="text-lg font-semibold mb-4">Services à rentabilité descendante</h3>
                     <ul class="space-y-1">
                         <li class="accordion-item">
@@ -299,7 +320,7 @@
                 </div>
                 
                  <!-- 5. Service Speed -->
-                 <div class="card p-6 xl:col-span-2">
+                 <div class="card p-4 md:p-6 xl:col-span-2">
                     <h3 class="text-lg font-semibold mb-4">Rapidité des Services (ce mois)</h3>
                     <ul class="space-y-1">
                         <li class="accordion-item">
@@ -342,16 +363,16 @@
                 </div>
 
                 <!-- 9. Footfall Forecast -->
-                <div class="card no-hover p-6 lg:col-span-2 flex flex-col">
-                    <h3 class="text-lg font-semibold mb-4 flex-shrink-0">Prévision d'Achalandage (semaine)</h3>
+                <div class="card no-hover p-4 md:p-6 lg:col-span-2 flex flex-col">
+                    <h3 class="text-lg font-semibold mb-4 flex-shrink-0">Prévision d'Achalandage</h3>
                     <div class="relative flex-grow min-h-[200px]">
                         <canvas id="footfallChart"></canvas>
                     </div>
                 </div>
                 
                 <!-- 6. Potential No-Shows -->
-                <div class="card p-6">
-                    <h3 class="text-lg font-semibold mb-4">Risque de "No-Show" (semaine)</h3>
+                <div class="card p-4 md:p-6">
+                    <h3 class="text-lg font-semibold mb-4">Risque de "No-Show"</h3>
                     <ul class="space-y-3">
                          <li class="flex items-center gap-3 p-2 rounded-md bg-red-900/30 hover:bg-red-900/50 cursor-pointer" onclick="openClientModal('Alice Lemoine')">
                             <img src="https://placehold.co/40x40/e2e8f0/1e293b?text=AL" class="rounded-full">
@@ -371,19 +392,21 @@
                 </div>
                 
                 <!-- 8. Wait Time Impact Calculator -->
-                <div class="card p-6 lg:col-span-3 xl:col-span-4">
+                <div class="card p-4 md:p-6 lg:col-span-3 xl:col-span-4">
                     <h3 class="text-lg font-semibold mb-4">Calculateur d'Impact</h3>
-                    <div class="flex flex-wrap items-center gap-4 text-sm md:text-base">
+                    <div class="flex flex-col md:flex-row md:flex-wrap items-start md:items-center gap-4 text-sm md:text-base">
                         <span>Si je diminue le temps d'attente pour</span>
-                        <select id="service-select" class="bg-slate-700 p-2 rounded-md border border-slate-600 focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <select id="service-select" class="bg-slate-700 p-2 rounded-md border border-slate-600 focus:ring-2 focus:ring-indigo-500 outline-none w-full md:w-auto">
                             <option value="15">Coupe Homme</option>
                             <option value="45">Coupe & Mises en plis Dame</option>
                             <option value="120">Balayage</option>
                         </select>
-                        <span>de</span>
-                        <input id="percent-input" type="number" value="10" class="w-20 bg-slate-700 p-2 rounded-md border border-slate-600 focus:ring-2 focus:ring-indigo-500 outline-none text-center">
-                        <span>%</span>
-                        <button onclick="calculateImpact()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg">Calculer</button>
+                        <div class="flex items-center gap-2">
+                            <span>de</span>
+                            <input id="percent-input" type="number" value="10" class="w-20 bg-slate-700 p-2 rounded-md border border-slate-600 focus:ring-2 focus:ring-indigo-500 outline-none text-center">
+                            <span>%</span>
+                        </div>
+                        <button onclick="calculateImpact()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg w-full md:w-auto">Calculer</button>
                     </div>
                     <div class="mt-6 text-center bg-slate-900 p-4 rounded-lg">
                         <p class="text-slate-400">Surplus de CA potentiel par mois :</p>
@@ -394,12 +417,12 @@
         </div>
 
         <!-- Services Page -->
-        <div id="services" class="page hidden space-y-8">
-            <header>
+        <div id="services" class="page hidden space-y-6">
+            <header class="hidden md:block">
                 <h2 class="text-3xl font-bold">Gestion des Services</h2>
                 <p class="text-slate-400">Analysez et gérez les services offerts par votre salon.</p>
             </header>
-            <div class="card no-hover p-4 overflow-x-auto mb-8">
+            <div class="card no-hover p-4 overflow-x-auto mb-6">
                 <table class="w-full text-left min-w-[600px]">
                     <thead>
                         <tr class="border-b border-slate-700 text-slate-400 text-sm">
@@ -442,20 +465,19 @@
                     </tbody>
                 </table>
             </div>
-            <div class="card no-hover p-6">
+            <div class="card no-hover p-4 md:p-6">
                 <h3 class="text-lg font-semibold mb-6">File d'attente en Temps Réel</h3>
                 <div class="space-y-6">
-                    <!-- Service: Coupe -->
                     <div>
                         <div class="flex justify-between items-center mb-2">
                             <span class="font-medium">Coupes</span>
-                            <span class="text-sm text-slate-400">3 personnes en attente</span>
+                            <span class="text-sm text-slate-400">3 personnes</span>
                         </div>
                         <div class="flex items-center gap-3">
                             <i data-lucide="scissors" class="text-indigo-400"></i>
                             <div class="flex-1 flex gap-2">
                                 <div class="relative">
-                                    <div class="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center animate-pulse cursor-pointer" title="Client en attente" onclick="toggleQueueTooltip(this)" data-wait-time="12">
+                                    <div class="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center animate-pulse cursor-pointer" onclick="toggleQueueTooltip(this)" data-wait-time="12">
                                         <i data-lucide="user" class="w-4 h-4"></i>
                                     </div>
                                     <div class="queue-tooltip mb-2 w-48 bg-slate-900 border border-slate-600 rounded-lg p-3 text-sm shadow-lg">
@@ -464,7 +486,7 @@
                                     </div>
                                 </div>
                                 <div class="relative">
-                                    <div class="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center animate-pulse cursor-pointer" title="Client en attente" onclick="toggleQueueTooltip(this)" data-wait-time="8">
+                                    <div class="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center animate-pulse cursor-pointer" onclick="toggleQueueTooltip(this)" data-wait-time="8">
                                         <i data-lucide="user" class="w-4 h-4"></i>
                                     </div>
                                     <div class="queue-tooltip mb-2 w-48 bg-slate-900 border border-slate-600 rounded-lg p-3 text-sm shadow-lg">
@@ -473,7 +495,7 @@
                                     </div>
                                 </div>
                                 <div class="relative">
-                                    <div class="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center animate-pulse cursor-pointer" title="Client en attente" onclick="toggleQueueTooltip(this)" data-wait-time="4">
+                                    <div class="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center animate-pulse cursor-pointer" onclick="toggleQueueTooltip(this)" data-wait-time="4">
                                         <i data-lucide="user" class="w-4 h-4"></i>
                                     </div>
                                     <div class="queue-tooltip mb-2 w-48 bg-slate-900 border border-slate-600 rounded-lg p-3 text-sm shadow-lg">
@@ -484,17 +506,16 @@
                             </div>
                         </div>
                     </div>
-                    <!-- Service: Couleur -->
                     <div>
                         <div class="flex justify-between items-center mb-2">
                             <span class="font-medium">Colorations</span>
-                            <span class="text-sm text-slate-400">1 personne en attente</span>
+                            <span class="text-sm text-slate-400">1 personne</span>
                         </div>
                         <div class="flex items-center gap-3">
                             <i data-lucide="paintbrush-2" class="text-indigo-400"></i>
                             <div class="flex-1 flex gap-2">
                                 <div class="relative">
-                                    <div class="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center animate-pulse cursor-pointer" title="Client en attente" onclick="toggleQueueTooltip(this)" data-wait-time="5">
+                                    <div class="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center animate-pulse cursor-pointer" onclick="toggleQueueTooltip(this)" data-wait-time="5">
                                         <i data-lucide="user" class="w-4 h-4"></i>
                                     </div>
                                     <div class="queue-tooltip mb-2 w-48 bg-slate-900 border border-slate-600 rounded-lg p-3 text-sm shadow-lg">
@@ -505,7 +526,6 @@
                             </div>
                         </div>
                     </div>
-                    <!-- Service: Soins -->
                     <div>
                         <div class="flex justify-between items-center mb-2">
                             <span class="font-medium">Soins Capillaires</span>
@@ -514,7 +534,7 @@
                         <div class="flex items-center gap-3">
                             <i data-lucide="sparkles" class="text-indigo-400"></i>
                             <div class="flex-1 flex gap-2">
-                                <div class="h-8 w-8 rounded-full bg-slate-900 border border-dashed border-slate-700" title="Pas d'attente"></div>
+                                <div class="h-8 w-8 rounded-full bg-slate-900 border border-dashed border-slate-700"></div>
                             </div>
                         </div>
                     </div>
@@ -523,38 +543,38 @@
         </div>
 
         <!-- Finances Page -->
-        <div id="finances" class="page hidden space-y-8">
-             <header>
+        <div id="finances" class="page hidden space-y-6">
+             <header class="hidden md:block">
                 <h2 class="text-3xl font-bold">Analyse Financière</h2>
                 <p class="text-slate-400">Vue d'ensemble de la santé financière de votre salon.</p>
             </header>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                 <div class="card p-6">
+                 <div class="card p-4 md:p-6">
                      <h4 class="text-slate-400 text-sm">Revenu Total (Mois)</h4>
-                     <p class="text-3xl font-bold">$28,950</p>
-                     <p class="text-sm text-green-400 flex items-center gap-1 mt-1"><i data-lucide="arrow-up" class="w-4 h-4"></i>+12.5% vs mois dernier</p>
+                     <p class="text-2xl md:text-3xl font-bold">$28,950</p>
+                     <p class="text-sm text-green-400 flex items-center gap-1 mt-1"><i data-lucide="arrow-up" class="w-4 h-4"></i>+12.5%</p>
                  </div>
-                 <div class="card p-6">
+                 <div class="card p-4 md:p-6">
                      <h4 class="text-slate-400 text-sm">Bénéfice Net (Mois)</h4>
-                     <p class="text-3xl font-bold">$12,400</p>
-                      <p class="text-sm text-green-400 flex items-center gap-1 mt-1"><i data-lucide="arrow-up" class="w-4 h-4"></i>+8.2% vs mois dernier</p>
+                     <p class="text-2xl md:text-3xl font-bold">$12,400</p>
+                      <p class="text-sm text-green-400 flex items-center gap-1 mt-1"><i data-lucide="arrow-up" class="w-4 h-4"></i>+8.2%</p>
                  </div>
-                 <div class="card p-6">
+                 <div class="card p-4 md:p-6">
                      <h4 class="text-slate-400 text-sm">Marge Brute</h4>
-                     <p class="text-3xl font-bold">65%</p>
+                     <p class="text-2xl md:text-3xl font-bold">65%</p>
                       <p class="text-sm text-slate-400 flex items-center gap-1 mt-1">Stabilité</p>
                  </div>
-                 <div class="card p-6">
-                     <h4 class="text-slate-400 text-sm">Panier Moyen / Client</h4>
-                     <p class="text-3xl font-bold">$85.15</p>
-                      <p class="text-sm text-green-400 flex items-center gap-1 mt-1"><i data-lucide="arrow-up" class="w-4 h-4"></i>+4.5% vs mois dernier</p>
+                 <div class="card p-4 md:p-6">
+                     <h4 class="text-slate-400 text-sm">Panier Moyen</h4>
+                     <p class="text-2xl md:text-3xl font-bold">$85.15</p>
+                      <p class="text-sm text-green-400 flex items-center gap-1 mt-1"><i data-lucide="arrow-up" class="w-4 h-4"></i>+4.5%</p>
                  </div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
-                <div class="card no-hover p-6 lg:col-span-3 flex flex-col">
-                    <div class="flex justify-between items-start mb-4 flex-shrink-0">
-                        <h3 class="text-lg font-semibold">Revenu vs. Dépenses</h3>
-                        <select id="finance-period-select" class="bg-slate-700 text-sm p-2 rounded-md border border-slate-600 focus:ring-2 focus:ring-indigo-500 outline-none" onchange="updateFinanceChart()">
+                <div class="card no-hover p-4 md:p-6 lg:col-span-3 flex flex-col">
+                    <div class="flex flex-col md:flex-row justify-between md:items-start mb-4 flex-shrink-0">
+                        <h3 class="text-lg font-semibold mb-2 md:mb-0">Revenu vs. Dépenses</h3>
+                        <select id="finance-period-select" class="bg-slate-700 text-sm p-2 rounded-md border border-slate-600 focus:ring-2 focus:ring-indigo-500 outline-none w-full md:w-auto" onchange="updateFinanceChart()">
                             <option value="6m">6 derniers mois</option>
                             <option value="2025-08">Août 2025</option>
                             <option value="2025-07">Juillet 2025</option>
@@ -565,8 +585,8 @@
                         <canvas id="financeChart"></canvas>
                     </div>
                 </div>
-                <div class="card no-hover p-6 lg:col-span-2 flex flex-col">
-                    <h3 class="text-lg font-semibold mb-4 flex-shrink-0">Répartition des Dépenses (Mois)</h3>
+                <div class="card no-hover p-4 md:p-6 lg:col-span-2 flex flex-col">
+                    <h3 class="text-lg font-semibold mb-4 flex-shrink-0">Répartition des Dépenses</h3>
                     <div class="relative flex-grow min-h-[300px]">
                         <canvas id="expensesChart"></canvas>
                     </div>
@@ -575,95 +595,86 @@
         </div>
 
         <!-- Stock Page -->
-        <div id="stock" class="page hidden space-y-8">
-            <header>
+        <div id="stock" class="page hidden space-y-6">
+            <header class="hidden md:block">
                 <h2 class="text-3xl font-bold">Gestion de Stock</h2>
                 <p class="text-slate-400">Surveillez vos produits et optimisez vos commandes.</p>
             </header>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="card p-6">
+                <div class="card p-4 md:p-6">
                      <h4 class="text-slate-400 text-sm">Valeur Totale du Stock</h4>
-                     <p class="text-3xl font-bold">$8,720</p>
+                     <p class="text-2xl md:text-3xl font-bold">$8,720</p>
                 </div>
-                <div class="card p-6">
+                <div class="card p-4 md:p-6">
                      <h4 class="text-slate-400 text-sm">Produits en Stock</h4>
-                     <p class="text-3xl font-bold">124 UGS</p>
+                     <p class="text-2xl md:text-3xl font-bold">124 UGS</p>
                 </div>
-                <div class="card p-6">
+                <div class="card p-4 md:p-6">
                      <h4 class="text-slate-400 text-sm">Rotation des Stocks</h4>
-                     <p class="text-3xl font-bold">4.2</p>
-                     <p class="text-xs text-slate-400"> (Taux annuel)</p>
+                     <p class="text-2xl md:text-3xl font-bold">4.2</p>
                 </div>
             </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-                <div class="card p-6">
-                    <h3 class="text-lg font-semibold mb-4">Produits à faible stock (Commander)</h3>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="card p-4 md:p-6">
+                    <h3 class="text-lg font-semibold mb-4">Produits à faible stock</h3>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left">
                             <thead>
                                 <tr class="border-b border-slate-700 text-slate-400 text-sm">
                                     <th class="py-2">Produit</th>
-                                    <th class="py-2">Stock Restant</th>
-                                    <th class="py-2">Seuil Alerte</th>
+                                    <th class="py-2">Restant</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-700">
                                 <tr class="text-red-400">
-                                    <td class="py-3">Shampoing Kérastase Blond Absolu</td>
+                                    <td class="py-3">Shampoing Kérastase</td>
                                     <td class="py-3 font-mono">3</td>
-                                    <td class="py-3 font-mono">5</td>
                                 </tr>
                                 <tr>
-                                    <td class="py-3">Laque L'Oréal Tecni.Art</td>
+                                    <td class="py-3">Laque L'Oréal</td>
                                     <td class="py-3 font-mono">8</td>
-                                    <td class="py-3 font-mono">10</td>
                                 </tr>
                                 <tr class="text-red-400">
                                     <td class="py-3">Coloration Majirel 5.0</td>
                                     <td class="py-3 font-mono">1</td>
-                                    <td class="py-3 font-mono">3</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
-                <div class="card p-6">
-                    <h3 class="text-lg font-semibold mb-4">Produits les plus vendus (ce mois)</h3>
+                <div class="card p-4 md:p-6">
+                    <h3 class="text-lg font-semibold mb-4">Produits les plus vendus</h3>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left">
                            <thead>
                                 <tr class="border-b border-slate-700 text-slate-400 text-sm">
                                     <th class="py-2">Produit</th>
-                                    <th class="py-2">Unités Vendues</th>
-                                    <th class="py-2">CA Généré</th>
+                                    <th class="py-2">Vendus</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-700">
                                 <tr>
                                     <td class="py-3">Huile Moroccanoil 100ml</td>
                                     <td class="py-3 font-mono">45</td>
-                                    <td class="py-3 font-mono text-green-400">$2,025</td>
                                 </tr>
                                 <tr>
                                     <td class="py-3">Soin Olaplex No. 3</td>
                                     <td class="py-3 font-mono">38</td>
-                                    <td class="py-3 font-mono text-green-400">$1,140</td>
                                 </tr>
                                 <tr>
                                     <td class="py-3">Shampoing sec Batiste</td>
                                     <td class="py-3 font-mono">31</td>
-                                    <td class="py-3 font-mono text-green-400">$300</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
-            <div class="card p-6">
-                <div class="flex flex-wrap gap-4 justify-between items-center mb-4">
+            <div class="card p-4 md:p-6">
+                <div class="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center mb-4">
                     <h3 class="text-lg font-semibold">Produits à venir</h3>
                     <div class="flex items-center gap-2">
-                        <label for="reception-date" class="text-sm text-slate-400">Date de réception:</label>
+                        <label for="reception-date" class="text-sm text-slate-400">Date:</label>
                         <input type="date" id="reception-date" class="bg-slate-700 p-2 rounded-md border border-slate-600 text-sm" onchange="filterIncomingStock()">
                     </div>
                 </div>
@@ -672,12 +683,11 @@
                         <thead>
                             <tr class="border-b border-slate-700 text-slate-400 text-sm">
                                 <th class="py-2">Produit</th>
-                                <th class="py-2">Quantité</th>
+                                <th class="py-2">Qté</th>
                                 <th class="py-2">Date Prévue</th>
                             </tr>
                         </thead>
                         <tbody id="incoming-stock-body" class="divide-y divide-slate-700">
-                           <!-- JS will populate this -->
                         </tbody>
                     </table>
                 </div>
@@ -705,100 +715,55 @@
                 { name: 'Cire coiffante American Crew', qty: 20, date: '2025-09-15' },
             ],
             financeDetails: {
-                '6m': {
-                    labels: ['Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Aoû'],
-                    revenues: [28000, 27500, 31000, 30000, 32500, 29500],
-                    expenses: [15000, 15500, 16000, 15800, 17000, 16500]
-                },
-                '2025-08': {
-                    labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'],
-                    revenues: [7100, 7400, 7900, 7100],
-                    expenses: [4000, 4200, 4500, 3800]
-                },
-                '2025-07': {
-                    labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'],
-                    revenues: [8000, 8200, 8500, 7800],
-                    expenses: [4100, 4300, 4600, 4000]
-                },
-                '2025-06': {
-                     labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'],
-                    revenues: [7500, 7500, 7400, 7600],
-                    expenses: [3900, 4000, 4100, 3800]
-                }
+                '6m': { labels: ['Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Aoû'], revenues: [28000, 27500, 31000, 30000, 32500, 29500], expenses: [15000, 15500, 16000, 15800, 17000, 16500] },
+                '2025-08': { labels: ['S1', 'S2', 'S3', 'S4'], revenues: [7100, 7400, 7900, 7100], expenses: [4000, 4200, 4500, 3800] },
+                '2025-07': { labels: ['S1', 'S2', 'S3', 'S4'], revenues: [8000, 8200, 8500, 7800], expenses: [4100, 4300, 4600, 4000] },
+                '2025-06': { labels: ['S1', 'S2', 'S3', 'S4'], revenues: [7500, 7500, 7400, 7600], expenses: [3900, 4000, 4100, 3800] }
             }
         };
-
         const revenueData = {
             jour: { labels: ['J-6', 'J-5', 'J-4', 'Hier', 'Auj.'], data: [850, 920, 1100, 1320, 1250] },
             mois: { labels: ['S-3', 'S-2', 'S-1', 'Cette sem.'], data: [6500, 7200, 8100, 7800] },
             annee: { labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin'], data: [25000, 26500, 28000, 27500, 31000, 30000] }
         };
-
         const footfallData = {
             labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
             data: [22, 15, 31, 28, 35, 42],
             capacity: [25, 25, 30, 30, 35, 40]
         };
-
-        const expensesData = {
-            labels: ['Salaires', 'Loyer', 'Fournitures', 'Marketing', 'Autres'],
-            data: [8000, 3500, 3000, 1000, 1000]
-        };
+        const expensesData = { labels: ['Salaires', 'Loyer', 'Fournitures', 'Marketing', 'Autres'], data: [8000, 3500, 3000, 1000, 1000] };
         
-        // --- Chart Instances ---
         let revenueChart, footfallChartInstance, financeChartInstance, expensesChartInstance;
         
-        // --- Chart Config ---
         const chartConfig = {
-            line: {
-                borderColor: '#6366f1',
-                backgroundColor: 'rgba(99, 102, 241, 0.2)',
-                tension: 0.4,
-                fill: true,
-                pointBackgroundColor: '#fff',
-                pointBorderColor: '#6366f1',
-                pointHoverRadius: 7,
-            },
-            bar: {
-                 backgroundColor: '#6366f1',
-                 borderColor: '#4f46e5',
-                 borderWidth: 1,
-                 borderRadius: 5,
-            },
-            doughnut: {
-                backgroundColor: ['#4f46e5', '#6366f1', '#818cf8', '#a5b4fc', '#c7d2fe'],
-                borderColor: '#1e293b',
-                hoverOffset: 4
-            },
+            line: { borderColor: '#6366f1', backgroundColor: 'rgba(99, 102, 241, 0.2)', tension: 0.4, fill: true, pointBackgroundColor: '#fff', pointBorderColor: '#6366f1', pointHoverRadius: 7 },
+            bar: { backgroundColor: '#6366f1', borderColor: '#4f46e5', borderWidth: 1, borderRadius: 5 },
+            doughnut: { backgroundColor: ['#4f46e5', '#6366f1', '#818cf8', '#a5b4fc', '#c7d2fe'], borderColor: '#1e293b', hoverOffset: 4 },
             options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
                 scales: {
-                    x: {
-                        grid: { color: 'rgba(255, 255, 255, 0.1)' },
-                        ticks: { color: '#94a3b8' }
-                    },
-                    y: {
-                        beginAtZero: false,
-                        grid: { color: 'rgba(255, 255, 255, 0.1)' },
-                        ticks: { color: '#94a3b8' }
-                    }
+                    x: { grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#94a3b8' } },
+                    y: { beginAtZero: false, grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#94a3b8' } }
                 }
             }
         };
 
-        // --- UI Logic ---
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        function toggleSidebar() {
+            sidebar.classList.toggle('-translate-x-full');
+            sidebarBackdrop.classList.toggle('hidden');
+        }
+
         function showPage(pageId) {
             document.querySelectorAll('.page').forEach(page => page.classList.add('hidden'));
             document.getElementById(pageId).classList.remove('hidden');
-            
             document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
             document.querySelector(`.nav-link[href="#${pageId}"]`).classList.add('active');
+            if (window.innerWidth < 768) {
+                toggleSidebar();
+            }
         }
 
         function calculateImpact() {
@@ -812,280 +777,92 @@
             document.getElementById('impact-result').innerText = `$${potentialRevenue.toFixed(2)}`;
         }
 
-        // --- Chart Creation ---
         function createRevenueChart() {
             const ctx = document.getElementById('revenueChart').getContext('2d');
-            revenueChart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: revenueData.jour.labels,
-                    datasets: [{
-                        label: 'Chiffre d\'Affaires',
-                        data: revenueData.jour.data,
-                        ...chartConfig.line
-                    }]
-                },
-                options: chartConfig.options
-            });
+            revenueChart = new Chart(ctx, { type: 'line', data: { labels: revenueData.jour.labels, datasets: [{ label: 'Chiffre d\'Affaires', data: revenueData.jour.data, ...chartConfig.line }] }, options: chartConfig.options });
         }
         
         function createFinanceCharts() {
             const financeCtx = document.getElementById('financeChart').getContext('2d');
-            financeChartInstance = new Chart(financeCtx, {
-                type: 'bar',
-                data: {
-                    labels: mockData.financeDetails['6m'].labels,
-                    datasets: [
-                        {
-                            label: 'Revenu',
-                            data: mockData.financeDetails['6m'].revenues,
-                            backgroundColor: '#6366f1',
-                            borderRadius: 5
-                        },
-                        {
-                            label: 'Dépenses',
-                            data: mockData.financeDetails['6m'].expenses,
-                            backgroundColor: '#334155',
-                            borderRadius: 5
-                        }
-                    ]
-                },
-                options: { ...chartConfig.options, plugins: { legend: { display: true, labels: { color: '#94a3b8' }}}}
-            });
-            
+            financeChartInstance = new Chart(financeCtx, { type: 'bar', data: { labels: mockData.financeDetails['6m'].labels, datasets: [ { label: 'Revenu', data: mockData.financeDetails['6m'].revenues, backgroundColor: '#6366f1', borderRadius: 5 }, { label: 'Dépenses', data: mockData.financeDetails['6m'].expenses, backgroundColor: '#334155', borderRadius: 5 } ] }, options: { ...chartConfig.options, plugins: { legend: { display: true, labels: { color: '#94a3b8' }}}} });
             const expensesCtx = document.getElementById('expensesChart').getContext('2d');
-            expensesChartInstance = new Chart(expensesCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: expensesData.labels,
-                    datasets: [{
-                        label: 'Répartition des dépenses',
-                        data: expensesData.data,
-                        ...chartConfig.doughnut
-                    }]
-                },
-                options: {
-                     responsive: true,
-                     maintainAspectRatio: false,
-                     plugins: {
-                        legend: {
-                           position: 'right',
-                           labels: { color: '#94a3b8' }
-                        }
-                     }
-                }
-            });
+            expensesChartInstance = new Chart(expensesCtx, { type: 'doughnut', data: { labels: expensesData.labels, datasets: [{ label: 'Répartition des dépenses', data: expensesData.data, ...chartConfig.doughnut }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#94a3b8' } } } } });
         }
 
-        // --- Interactivity Logic ---
-
-        // Modal Logic
         const modalBackdrop = document.getElementById('modal-backdrop');
         const modalContent = document.getElementById('modal-content');
-        
-        function openModal(content) {
-            modalContent.innerHTML = content;
-            modalBackdrop.classList.add('active');
-            modalContent.classList.add('active');
-            lucide.createIcons();
-        }
-
-        function closeModal() {
-            modalBackdrop.classList.remove('active');
-            modalContent.classList.remove('active');
-        }
+        function openModal(content) { modalContent.innerHTML = content; modalBackdrop.classList.add('active'); modalContent.classList.add('active'); lucide.createIcons(); }
+        function closeModal() { modalBackdrop.classList.remove('active'); modalContent.classList.remove('active'); }
 
         function openReservationModal(day, reservations, capacity) {
             let capacityStatus, capacityColor, capacityMsg;
             const usage = reservations / capacity;
-            if (usage >= 1) {
-                capacityStatus = "Surchargé";
-                capacityColor = "text-red-400";
-                capacityMsg = `Il nous faut 1 employé en plus pour combler la demande.`;
-            } else if (usage > 0.85) {
-                capacityStatus = "Élevée";
-                capacityColor = "text-yellow-400";
-                capacityMsg = `La journée est presque complète.`;
-            } else {
-                 capacityStatus = "Équilibrée";
-                capacityColor = "text-green-400";
-                capacityMsg = `Nous pouvons servir ${Math.floor(capacity - reservations)} clients en plus.`;
-            }
-
-            const htmlContent = `
-                <div class="p-6">
-                    <div class="flex justify-between items-start">
-                        <h3 class="text-xl font-bold mb-4">Détails pour: ${day}</h3>
-                        <button onclick="closeModal()" class="p-1 leading-none text-3xl font-bold text-slate-400 hover:text-white">&times;</button>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
-                        <div class="bg-slate-900 p-4 rounded-lg">
-                            <h4 class="font-semibold mb-2">Répartition par Service</h4>
-                            <ul class="space-y-1">
-                                <li class="flex justify-between"><span>Coupes:</span> <strong>12</strong></li>
-                                <li class="flex justify-between"><span>Colorations:</span> <strong>8</strong></li>
-                                <li class="flex justify-between"><span>Soins:</span> <strong>5</strong></li>
-                            </ul>
-                        </div>
-                         <div class="bg-slate-900 p-4 rounded-lg">
-                            <h4 class="font-semibold mb-2">Capacité du Salon</h4>
-                            <p class="text-lg font-bold ${capacityColor}">${capacityStatus}</p>
-                            <p class="text-slate-400 mt-1">${capacityMsg}</p>
-                        </div>
-                        <div class="bg-slate-900 p-4 rounded-lg">
-                            <h4 class="font-semibold mb-2">"No-show" potentiels</h4>
-                            <p class="flex items-center gap-2"><i data-lucide="user"></i> Alice Lemoine - <a href="tel:555-123-4567" class="text-indigo-400 hover:underline">Appeler</a></p>
-                        </div>
-                        <div class="bg-slate-900 p-4 rounded-lg">
-                            <h4 class="font-semibold mb-2">Prévision CA du jour</h4>
-                            <p class="text-2xl font-bold text-green-400">$${(reservations * 85.15).toFixed(0)}</p>
-                            <p class="text-slate-400">si tous les clients se présentent.</p>
-                        </div>
-                    </div>
-                </div>`;
+            if (usage >= 1) { capacityStatus = "Surchargé"; capacityColor = "text-red-400"; capacityMsg = `Il nous faut 1 employé en plus.`; }
+            else if (usage > 0.85) { capacityStatus = "Élevée"; capacityColor = "text-yellow-400"; capacityMsg = `La journée est presque complète.`; }
+            else { capacityStatus = "Équilibrée"; capacityColor = "text-green-400"; capacityMsg = `Nous pouvons servir ${Math.floor(capacity - reservations)} clients en plus.`; }
+            const htmlContent = `<div class="p-6"><div class="flex justify-between items-start"><h3 class="text-xl font-bold mb-4">Détails pour: ${day}</h3><button onclick="closeModal()" class="p-1 leading-none text-3xl font-bold text-slate-400 hover:text-white">&times;</button></div><div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm"><div class="bg-slate-900 p-4 rounded-lg"><h4 class="font-semibold mb-2">Répartition par Service</h4><ul class="space-y-1"><li class="flex justify-between"><span>Coupes:</span> <strong>12</strong></li><li class="flex justify-between"><span>Colorations:</span> <strong>8</strong></li><li class="flex justify-between"><span>Soins:</span> <strong>5</strong></li></ul></div><div class="bg-slate-900 p-4 rounded-lg"><h4 class="font-semibold mb-2">Capacité du Salon</h4><p class="text-lg font-bold ${capacityColor}">${capacityStatus}</p><p class="text-slate-400 mt-1">${capacityMsg}</p></div><div class="bg-slate-900 p-4 rounded-lg"><h4 class="font-semibold mb-2">"No-show" potentiels</h4><p class="flex items-center gap-2"><i data-lucide="user"></i> Alice Lemoine - <a href="tel:555-123-4567" class="text-indigo-400 hover:underline">Appeler</a></p></div><div class="bg-slate-900 p-4 rounded-lg"><h4 class="font-semibold mb-2">Prévision CA du jour</h4><p class="text-2xl font-bold text-green-400">$${(reservations * 85.15).toFixed(0)}</p><p class="text-slate-400">si tous les clients se présentent.</p></div></div></div>`;
             openModal(htmlContent);
         }
 
         function openClientModal(clientName) {
             const client = mockData.clients[clientName];
-            const htmlContent = `
-                 <div class="p-6">
-                    <div class="flex justify-between items-start">
-                        <h3 class="text-xl font-bold mb-4">Fiche Client: ${clientName}</h3>
-                        <button onclick="closeModal()" class="p-1 leading-none text-3xl font-bold text-slate-400 hover:text-white">&times;</button>
-                    </div>
-                    <div class="bg-slate-900 p-4 rounded-lg space-y-2">
-                        <p><strong>Téléphone:</strong> <a href="tel:${client.phone}" class="text-indigo-400 hover:underline">${client.phone}</a></p>
-                        <p><strong>Email:</strong> ${client.email}</p>
-                        <p><strong>Prochain RDV:</strong> ${client.next_rdv}</p>
-                        <p><strong>Historique:</strong> <span class="text-red-400">2 "No-shows", 1 annulation tardive</span></p>
-                    </div>
-                </div>`;
+            const htmlContent = `<div class="p-6"><div class="flex justify-between items-start"><h3 class="text-xl font-bold mb-4">Fiche Client: ${clientName}</h3><button onclick="closeModal()" class="p-1 leading-none text-3xl font-bold text-slate-400 hover:text-white">&times;</button></div><div class="bg-slate-900 p-4 rounded-lg space-y-2"><p><strong>Téléphone:</strong> <a href="tel:${client.phone}" class="text-indigo-400 hover:underline">${client.phone}</a></p><p><strong>Email:</strong> ${client.email}</p><p><strong>Prochain RDV:</strong> ${client.next_rdv}</p><p><strong>Historique:</strong> <span class="text-red-400">2 "No-shows", 1 annulation tardive</span></p></div></div>`;
             openModal(htmlContent);
         }
 
-        // Accordion Logic
-        function toggleAccordion(element) {
-            const item = element.closest('.accordion-item');
-            item.classList.toggle('active');
-        }
+        function toggleAccordion(element) { element.closest('.accordion-item').classList.toggle('active'); }
 
         function toggleQueueTooltip(element) {
-            // Close all other tooltips first
-            document.querySelectorAll('.queue-tooltip.active').forEach(activeTooltip => {
-                if (activeTooltip !== element.nextElementSibling) {
-                    activeTooltip.classList.remove('active');
-                }
-            });
-
+            document.querySelectorAll('.queue-tooltip.active').forEach(activeTooltip => { if (activeTooltip !== element.nextElementSibling) { activeTooltip.classList.remove('active'); } });
             const tooltip = element.nextElementSibling;
             const isActive = tooltip.classList.toggle('active');
-
             if (isActive) {
                 const waitTime = parseInt(element.dataset.waitTime, 10);
-                const maxWaitTime = 15; // Max acceptable wait time in minutes for progress bar
-
+                const maxWaitTime = 15;
                 const waitTimeText = tooltip.querySelector('.wait-time-text');
                 const progressBar = tooltip.querySelector('.progress-bar');
-
                 waitTimeText.textContent = `${waitTime} min`;
-
                 let barColorClass = 'bg-green-500';
-                if (waitTime > 10) {
-                    barColorClass = 'bg-red-500'; // Unacceptable
-                } else if (waitTime > 5) {
-                    barColorClass = 'bg-yellow-500'; // Tolerable
-                }
-                
-                // Reset classes before adding the new one
+                if (waitTime > 10) { barColorClass = 'bg-red-500'; } else if (waitTime > 5) { barColorClass = 'bg-yellow-500'; }
                 progressBar.classList.remove('bg-green-500', 'bg-yellow-500', 'bg-red-500');
                 progressBar.classList.add(barColorClass);
-
-                const barWidth = Math.min((waitTime / maxWaitTime) * 100, 100);
-                progressBar.style.width = `${barWidth}%`;
+                progressBar.style.width = `${Math.min((waitTime / maxWaitTime) * 100, 100)}%`;
             }
         }
 
-        // --- Chart Updates ---
         function updateRevenueChart(period) {
-            revenueChart.data.labels = revenueData[period].labels;
-            revenueChart.data.datasets[0].data = revenueData[period].data;
-            revenueChart.update();
-
+            revenueChart.data.labels = revenueData[period].labels; revenueChart.data.datasets[0].data = revenueData[period].data; revenueChart.update();
             document.querySelectorAll('.btn-toggle').forEach(btn => btn.classList.remove('active'));
             document.getElementById(`btn-${period}`).classList.add('active');
         }
         
         function updateFinanceChart() {
             const period = document.getElementById('finance-period-select').value;
-            const data = mockData.financeDetails[period];
-            if (!data) return;
-
-            financeChartInstance.data.labels = data.labels;
-            financeChartInstance.data.datasets[0].data = data.revenues;
-            financeChartInstance.data.datasets[1].data = data.expenses;
-            financeChartInstance.update();
+            const data = mockData.financeDetails[period]; if (!data) return;
+            financeChartInstance.data.labels = data.labels; financeChartInstance.data.datasets[0].data = data.revenues; financeChartInstance.data.datasets[1].data = data.expenses; financeChartInstance.update();
         }
 
         function createFootfallChart() {
             const ctx = document.getElementById('footfallChart').getContext('2d');
-            const bgColors = footfallData.data.map((value, index) => {
-                return value >= footfallData.capacity[index] ? '#ef4444' : '#6366f1';
-            });
-            
-            footfallChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: footfallData.labels,
-                    datasets: [{
-                        label: 'Nombre de réservations',
-                        data: footfallData.data,
-                        backgroundColor: bgColors,
-                        borderRadius: 5,
-                    }]
-                },
-                options: chartConfig.options
-            });
-
+            const bgColors = footfallData.data.map((value, index) => { return value >= footfallData.capacity[index] ? '#ef4444' : '#6366f1'; });
+            footfallChartInstance = new Chart(ctx, { type: 'bar', data: { labels: footfallData.labels, datasets: [{ label: 'Nombre de réservations', data: footfallData.data, backgroundColor: bgColors, borderRadius: 5 }] }, options: chartConfig.options });
             setInterval(() => {
                 const dataset = footfallChartInstance.data.datasets[0];
-                dataset.backgroundColor = dataset.backgroundColor.map((color, index) => {
-                    if (footfallData.data[index] >= footfallData.capacity[index]) {
-                        return color === '#ef4444' ? '#f87171' : '#ef4444';
-                    }
-                    return '#6366f1';
-                });
+                dataset.backgroundColor = dataset.backgroundColor.map((color, index) => { if (footfallData.data[index] >= footfallData.capacity[index]) { return color === '#ef4444' ? '#f87171' : '#ef4444'; } return '#6366f1'; });
                 footfallChartInstance.update('none');
             }, 800);
         }
         
-        // Stock Page Logic
         function renderIncomingStock() {
             const filterDate = document.getElementById('reception-date').value;
             const tbody = document.getElementById('incoming-stock-body');
-            
             let filteredStock = mockData.incomingStock;
-            if (filterDate) {
-                filteredStock = mockData.incomingStock.filter(item => item.date === filterDate);
-            }
-
-            tbody.innerHTML = filteredStock.map(item => `
-                <tr>
-                    <td class="py-3 px-2">${item.name}</td>
-                    <td class="py-3 px-2">${item.qty}</td>
-                    <td class="py-3 px-2">${new Date(item.date + 'T00:00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })}</td>
-                </tr>
-            `).join('');
-            if (filteredStock.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-slate-400">Aucun produit ne correspond à cette date.</td></tr>';
-            }
+            if (filterDate) { filteredStock = mockData.incomingStock.filter(item => item.date === filterDate); }
+            tbody.innerHTML = filteredStock.map(item => `<tr><td class="py-3 px-2">${item.name}</td><td class="py-3 px-2">${item.qty}</td><td class="py-3 px-2">${new Date(item.date + 'T00:00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })}</td></tr>`).join('');
+            if (filteredStock.length === 0) { tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-slate-400">Aucun produit.</td></tr>'; }
         }
-        
-        function filterIncomingStock() {
-            renderIncomingStock();
-        }
+        function filterIncomingStock() { renderIncomingStock(); }
 
-        // --- Initial Load ---
         window.onload = () => {
             lucide.createIcons();
             createRevenueChart();
